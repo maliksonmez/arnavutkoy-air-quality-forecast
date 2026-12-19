@@ -66,3 +66,18 @@ The file starts one week before the station data (2023-09-09) so that lagged inp
 - Weather: Open-Meteo Historical Weather API (ERA5-based reanalysis), https://open-meteo.com, CC BY 4.0.
 - Air quality forecasts: Open-Meteo Air Quality API, CAMS European air quality forecast (`cams_europe` domain; the notebook falls back to `cams_global` for any variable with < 80% coverage and prints which domain was used). Contains modified Copernicus Atmosphere Monitoring Service information.
 - The Open-Meteo archive keeps the most recent forecast for each hour; see the limitations in the main README.
+
+---
+
+# Assignment 3 files (added 19 December 2026)
+
+| File | Content |
+|---|---|
+| `arnavutkoy_hourly_2026-09-16_2026-12-19.xlsx` | SİM export, İstanbul – Arnavutköy, **unseen period** 16.09.2026 19:00 – 19.12.2026 19:00 (hourly, same format as the main file; timestamps on the full hour). Downloaded 19.12.2026. |
+| `sultangazi_hourly_2023-09-16_2026-09-16.xlsx`, `sultangazi_hourly_2026-09-16_2026-12-19.xlsx` | SİM export, İstanbul – Sultangazi-MTHM (neighbouring station, south-east of Arnavutköy), same pollutants and format. Downloaded 19.12.2026. |
+| `processed/new_external_daily.csv` | Notebook 08, part 1: daily weather (Open-Meteo/ERA5) and CAMS archive for 09.09–19.12.2026, same columns as `arnavutkoy_daily_merged.csv` plus `met_pay_ESE_S` (share of hours with wind from 101.25°–191.25°). |
+| `processed/cams_dayahead_daily_new.csv` | Notebook 08, part 2: CAMS forecasts really issued the day before (ADS, run 00 UTC, lead 21–44 h), target days 16.09–19.12.2026; same columns as `cams_dayahead_daily.csv`. |
+| `processed/ibb_traffic_daily_near_station.csv` | İBB *Hourly Traffic Density* (data.ibb.gov.tr), the 7 geohash-6 cells within 2 km of the station (sxk6t0, sxk6t1, sxk6t2, sxk6t4, sxk6mq, sxk6mr, sxk6mw), 01.09.2023–31.01.2025. Columns: `trf_veh` vehicles per cell summed over the day (scaled to 24 h), `trf_veh_morning` 07–09 h, `trf_veh_evening` 17–20 h, `trf_speed` mean of hourly average speeds (km/h), `trf_slow_share` share of hours with average speed < 30 km/h, `trf_hours` hours with data, `trf_cells_mean` cells per hour. |
+| `processed/ibb_traffic_hourly_near_station.csv` | Same cells, hourly: `yymmddhh`, mean vehicles per cell, mean average speed. |
+
+The İBB data set ends in January 2025 (last monthly file `traffic_density_202501.csv`, checked 19.12.2026), so it does not cover the validation, test or unseen periods.

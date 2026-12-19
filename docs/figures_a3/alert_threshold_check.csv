@@ -1,0 +1,13 @@
+Pollutant,Period,Threshold,Exceed days,Alerts,Caught,False alarms,Missed,Precision,Recall,F1
+PM10,Test (A2),100 % of WHO,40,30,23,7,17,0.77,0.57,0.66
+PM10,Test (A2),95 % (chosen on validation),42,35,26,9,16,0.74,0.62,0.68
+PM10,Unseen 2026,100 % of WHO,3,4,1,3,2,0.25,0.33,0.29
+PM10,Unseen 2026,95 % (chosen on validation),4,6,2,4,2,0.33,0.5,0.4
+PM2.5,Test (A2),100 % of WHO,54,54,38,16,16,0.7,0.7,0.7
+PM2.5,Test (A2),95 % (chosen on validation),63,63,48,15,15,0.76,0.76,0.76
+PM2.5,Unseen 2026,100 % of WHO,36,37,29,8,7,0.78,0.81,0.79
+PM2.5,Unseen 2026,95 % (chosen on validation),43,43,34,9,9,0.79,0.79,0.79
+NO2,Test (A2),100 % of WHO,59,73,49,24,10,0.67,0.83,0.74
+NO2,Test (A2),100 % (chosen on validation),59,73,49,24,10,0.67,0.83,0.74
+NO2,Unseen 2026,100 % of WHO,42,43,37,6,5,0.86,0.88,0.87
+NO2,Unseen 2026,100 % (chosen on validation),42,43,37,6,5,0.86,0.88,0.87

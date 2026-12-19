@@ -1,0 +1,9 @@
+Pollutant,Period,Days,Persistence,Ridge,LSTM single,LSTM multi-output
+PM10,Validation,144,7.62,5.11,8.67,8.85
+PM2.5,Validation,147,2.23,1.95,4.13,4.41
+NO2,Validation,129,9.89,5.65,7.29,7.67
+SO2,Validation,111,1.39,1.64,2.45,2.29
+PM10,Test (A2),261,9.56,6.42,9.19,8.79
+PM2.5,Test (A2),261,2.58,1.94,2.92,2.77
+NO2,Test (A2),264,7.5,6.63,6.86,7.34
+SO2,Test (A2),263,1.15,1.11,1.57,1.9

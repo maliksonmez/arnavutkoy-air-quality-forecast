@@ -12,9 +12,46 @@ Air pollution is one of the most important environmental health risks in large c
 
 - **SDG link:** SDG 11.6 — urban air quality (indicator 11.6.2) — primary; SDG 3.9 — illness and death from air pollution (indicator 3.9.1) — secondary [1, 7]
 - **Target users:** residents of Arnavutköy/Istanbul and sensitive groups (children, older adults, people with respiratory or heart conditions), and local decision-makers
-- **Final product (planned):** a Streamlit web app with tomorrow's forecast, a WHO-based alert, dust and wind context, historical trends and an explanation of each forecast
+- **Output:** a next-day forecast for each pollutant and a yes/no WHO alert for PM10, PM2.5 and NO2, re-trained every month
+- **Assignment 3 (final):** notebook [`09`](notebooks/09_a3_improvements_final_test.ipynb) · figures and tables [`docs/figures_a3/`](docs/figures_a3/)
 - **Assignment 2 report:** [`docs/bazancir_sarimaden_sonmez_huseynova_coskun_assignment2.pdf`](docs/bazancir_sarimaden_sonmez_huseynova_coskun_assignment2.pdf) · notebooks [`06`](notebooks/06_cams_dayahead_download.ipynb), [`07`](notebooks/07_model_comparison_alerts.ipynb)
 - **Project proposal:** [updated after feedback](docs/updated_bazancir_sarimaden_sonmez_huseynova_coskun.pdf) · [original submission](docs/bazancir_sarimaden_sonmez_huseynova_coskun.pdf) (its flowchart: [`docs/flowchart_v1.png`](docs/flowchart_v1.png))
+
+## Assignment 3 — Improvements after A2 feedback and final test on unseen data
+
+### Final test: 17.09–19.12.2026, data the model had never seen
+
+The final model (Ridge correcting the real day-ahead CAMS forecast with station data and weather, **re-trained at the start of every month**) was fixed before this period was downloaded.
+
+| Pollutant | Days | MAE persistence | MAE raw CAMS | **MAE final model** | Gain vs persistence |
+|---|---|---:|---:|---:|---:|
+| NO2 | 85/88 | 13.68 | 20.03 | **9.61** | **−30 %** |
+| PM2.5 | 66/73 | 4.39 | 7.75 | **2.66** | **−39 %** |
+| PM10 | 84/88 | 6.74 | 7.22 | 6.50 | −4 % |
+| SO2 | 83/86 | 1.38 | 5.44 | 1.35 | −2 % |
+
+**WHO alert (tomorrow's daily mean above the 24-h guideline):** NO2 — **37 of 42 exceedance days caught, 6 false alarms** (precision 0.86, recall 0.88, F1 0.87; persistence F1 0.80; raw CAMS caught only 6). PM2.5 — 29 of 36 caught, 8 false alarms (F1 0.79; persistence 0.77; raw CAMS 0.50). PM10 exceeded its guideline on only 3 days.
+
+![Final test](docs/figures_a3/fig_final_timeseries.png)
+
+The summer NO2 drop seen in A2 was temporary: station NO2 rose from ≈ 15 µg/m³ in September to ≈ 42 µg/m³ in December 2026 and the model followed it, while raw CAMS stayed at ≈ 10–12 µg/m³.
+
+### What we did with the A2 feedback
+
+| Feedback | What we did | Result |
+|---|---|---|
+| Neighbouring SİM stations | Added Sultangazi-MTHM (south-east, towards the "dirty" ESE–S wind sector) as input, also combined with wind direction | No gain on validation → not selected |
+| LightGBM | Tuned with `TimeSeriesSplit` | Worse than Ridge on validation (NO2 6.72 vs 5.65) → not selected |
+| Time-series models (LSTM), multi-output model | LSTM on the last 14 days, single-output and one network for all four pollutants (PyTorch) | Clearly worse than Ridge; ~600 training days are too few → not selected |
+| NO2 summer drift, moving window | Monthly walk-forward re-training: expanding vs. last 365 / 180 days | Expanding window best (NO2 July 2026 MAE 5.82 → 4.39) → **final model** |
+| İBB traffic data | İBB *Hourly Traffic Density* for the 7 geohash cells within 2 km of the station (09.2023–01.2025) | **The İBB data set ends in January 2025**; in the overlap, traffic counts do not explain station NO2 (daily r ≈ −0.1) |
+| Saharan dust days, wind from airport/road | Error by day type | Largest gain with wind from the road (NO2 MAE 7.9 vs 15.3 for persistence); dust days (7) remain hard |
+| (A2 plan) alert threshold | Chosen on validation, applied unchanged | No clear gain → alert stays at the WHO guideline |
+| (independence assumption) | Ljung-Box test on the errors of the unseen period | No significant autocorrelation left in the final model's errors |
+
+Why we never shuffle the data: consecutive days are not independent, so random K-fold cross-validation would leak information from the future into training. The autocorrelation in the data is the signal the model uses (yesterday's level); what must not remain is autocorrelation in the model's errors.
+
+**Why traffic did not help:** the 7 cells are fast roads (mean speed ≈ 62 km/h, no congested hours) and the İBB counts come from navigation devices, so they do not represent the local street next to the station; counts are highest at weekends when NO2 is lowest, and NO2 is highest at night, following the mixing height rather than these counts. The vehicle level also jumps in early 2024 (probable change in method). Because the data stop in January 2025, traffic could not be an input to a 2025–2026 forecast anyway. The wind-from-the-road share already in the model is the stronger traffic signal.
 
 ## What changed after feedback (Assignment 1, revised)
 
@@ -113,6 +150,10 @@ Ridge did not beat the baseline for any pollutant; only 48–49 of the 164 valid
 | Ministry SİM portal [6] | İstanbul – Arnavutköy station (operated by İBB), 41.2209° N, 28.7075° E; hourly PM10, PM2.5, SO2, NO2; 16.09.2023–16.09.2026 (26,305 hours) | [`data/arnavutkoy_hourly_2023-09-16_2026-09-16.xlsx`](data/) |
 | Open-Meteo Historical Weather API (ERA5-based) [9, 10] | Hourly weather at the station point | [`data/processed/`](data/processed/) |
 | Open-Meteo Air Quality API — CAMS European forecast [8, 9] | Hourly PM10, PM2.5, NO2, SO2, dust at the station point | [`data/processed/`](data/processed/) |
+| Copernicus ADS — CAMS forecasts really issued the day before [8] | Daily mean/median for each target day, 2025–2026 | `data/processed/cams_dayahead_daily*.csv` |
+| SİM portal [6] — **new, unseen period** | Arnavutköy, 16.09–19.12.2026 (hourly) | [`data/arnavutkoy_hourly_2026-09-16_2026-12-19.xlsx`](data/) |
+| SİM portal [6] — neighbouring station | Sultangazi-MTHM, 16.09.2023–19.12.2026 (hourly) | [`data/sultangazi_hourly_*.xlsx`](data/) |
+| İBB Open Data Portal [11] | Hourly traffic density, 7 geohash cells within 2 km of the station, 09.2023–01.2025 | `data/processed/ibb_traffic_*_near_station.csv` |
 
 See [`data/README.md`](data/README.md) for column descriptions.
 
@@ -122,24 +163,31 @@ See [`data/README.md`](data/README.md) for column descriptions.
 
 ## Limitations
 
-- **CAMS lead time:** the Open-Meteo archive stores the most recent forecast for each hour, so the "tomorrow" CAMS value in E2 has a shorter lead time than a forecast available today. E2 is therefore optimistic and E1 is the conservative bound. A2 will re-evaluate with genuine day-ahead CAMS runs from the Copernicus Atmosphere Data Store.
+- **CAMS lead time (resolved in A2/A3):** validation, test and the unseen period use the CAMS forecasts really issued the day before (ADS). Training days before July 2025 use the Open-Meteo archive (ADS keeps only three years); the difference was < 0.1 µg/m³ where both exist.
 - **Weather:** ERA5 is observed (reanalysis) weather, so only today's weather is used as input.
 - **Single station:** results cannot be generalised to all of Istanbul.
-- **Data quality:** `985` readings and hours with PM2.5 > PM10 could not be confirmed as sensor errors without device information; the PM2.5 level shift in the validation period needs checking with the operator.
+- **No clear gain for PM10 and SO2** on the unseen period; SO2 never exceeds its guideline.
+- **Dust days are hard:** on the 7 dust days the error is about three times the usual one.
+- **Traffic data are not current:** İBB hourly traffic density ends in January 2025.
+- **Short unseen period:** 3 months (autumn/early winter); exceedance days come in multi-day episodes, so precision/recall rest on fewer independent events than the day counts suggest.
+- **Data quality:** `985` readings and hours with PM2.5 > PM10 could not be confirmed as sensor errors without device information.
+- **Ethics:** the alert is information, not medical advice; a missed exceedance is worse for sensitive groups than a false alarm, so the threshold is a policy choice that should be made with health authorities.
 
 ## Roadmap
 
 - **Assignment 2 (done):** genuine day-ahead CAMS evaluation; Random Forest and XGBoost vs. Ridge; RMSE; WHO alert evaluation; one-time test-period evaluation.
-- **Assignment 3:** final evaluation on new, unseen data (17.09.2026 onwards), rolling re-training, neighbouring stations (e.g. Başakşehir, Sultangazi), İBB traffic density for NO2, Streamlit app with WHO-based alerts, dust and wind context and SHAP explanations, Docker container and cloud deployment; Sentinel-5P NO2 (GIS week).
+- **Assignment 3 (done):** final evaluation on unseen data (17.09–19.12.2026); monthly re-training; neighbouring station (Sultangazi); LightGBM; LSTM (single and multi-output); İBB traffic analysis; dust and wind-direction analysis; alert-threshold check; residual autocorrelation test.
+- **Next steps:** more stations (a city-wide version), current traffic data if İBB resumes publishing, hourly forecasts, and a public interface with WHO-based alerts.
 
 ## Repository structure
 
 ```
 ├── data/
-│   ├── arnavutkoy_hourly_2023-09-16_2026-09-16.xlsx   raw station data
-│   └── processed/                                      station + weather + CAMS, hourly and daily
-├── docs/        flowchart, figures, proposals (original and updated)
-├── notebooks/   Colab notebooks 01–07
+│   ├── arnavutkoy_hourly_*.xlsx    raw station data (2023–2026 and the unseen period)
+│   ├── sultangazi_hourly_*.xlsx    raw data of the neighbouring station
+│   └── processed/                  station + weather + CAMS, day-ahead CAMS, İBB traffic near the station
+├── docs/        flowchart, figures (A2: figures_a2, A3: figures_a3), reports
+├── notebooks/   Colab notebooks 01–09
 └── requirements.txt
 ```
 
@@ -155,9 +203,14 @@ See [`data/README.md`](data/README.md) for column descriptions.
 | [`06_cams_dayahead_download`](notebooks/06_cams_dayahead_download.ipynb) | Downloads the CAMS forecasts really issued the day before from Copernicus ADS (needs a free ADS key) → `data/processed/cams_dayahead_daily.csv` | [Colab](https://colab.research.google.com/github/maliksonmez/arnavutkoy-air-quality-forecast/blob/main/notebooks/06_cams_dayahead_download.ipynb) |
 | [`07_model_comparison_alerts`](notebooks/07_model_comparison_alerts.ipynb) | Assignment 2: Ridge vs. Random Forest vs. XGBoost, MAE/RMSE, one-time test evaluation, WHO alert precision/recall/F1 | [Colab](https://colab.research.google.com/github/maliksonmez/arnavutkoy-air-quality-forecast/blob/main/notebooks/07_model_comparison_alerts.ipynb) |
 
+| [`08_new_period_external_data`](notebooks/08_new_period_external_data.ipynb) | Weather, CAMS archive and real day-ahead CAMS for the unseen period 16.09–19.12.2026 (part 2 needs an ADS key) | [Colab](https://colab.research.google.com/github/maliksonmez/arnavutkoy-air-quality-forecast/blob/main/notebooks/08_new_period_external_data.ipynb) |
+| [`09_a3_improvements_final_test`](notebooks/09_a3_improvements_final_test.ipynb) | **Assignment 3:** Sultangazi, LightGBM, LSTM, monthly re-training, İBB traffic, final test on unseen data, alerts, dust/wind days, residual autocorrelation | [Colab](https://colab.research.google.com/github/maliksonmez/arnavutkoy-air-quality-forecast/blob/main/notebooks/09_a3_improvements_final_test.ipynb) |
+
 ## How to run
 
-Open a notebook in Google Colab with the links above and choose *Runtime → Run all*. Notebooks 03–05 and 07 read their data directly from this repository; no upload or API key is needed. Notebook 06 needs a free Copernicus ADS API key. Notebooks 01–02 ask you to upload the raw Excel file from `data/`.
+Open a notebook in Google Colab with the links above and choose *Runtime → Run all*. Notebooks 03–05, 07 and 09 read their data directly from this repository; no upload or API key is needed (09 takes about 3 minutes). Notebooks 06 and 08 (part 2) need a free Copernicus ADS API key. Notebooks 01–02 ask you to upload the raw Excel file from `data/`.
+
+The İBB traffic files were filtered in a browser in Istanbul, because the İBB Open Data Portal did not answer requests from Colab's servers; the method (7 geohash cells within 2 km) is described in notebook 09.
 
 ## References
 
@@ -171,5 +224,6 @@ Open a notebook in Google Colab with the links above and choose *Runtime → Run
 8. Copernicus Atmosphere Monitoring Service (CAMS). CAMS European air quality forecasts. Atmosphere Data Store. https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts
 9. Open-Meteo. Air Quality API and Historical Weather API (CC BY 4.0). https://open-meteo.com
 10. Hersbach, H., Bell, B., Berrisford, P., et al. (2020). The ERA5 global reanalysis. *Quarterly Journal of the Royal Meteorological Society, 146*(730), 1999–2049. https://doi.org/10.1002/qj.3803
+11. İstanbul Metropolitan Municipality (İBB) Open Data Portal. Hourly Traffic Density Data Set (monthly files January 2020 – January 2025; accessed 19 December 2026). https://data.ibb.gov.tr/dataset/hourly-traffic-density-data-set
 
 *Data attribution: contains modified Copernicus Atmosphere Monitoring Service information; weather and air-quality data via Open-Meteo (CC BY 4.0).*

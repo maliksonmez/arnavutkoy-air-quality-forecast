@@ -1,0 +1,13 @@
+Pollutant,Days type,Days,Mean level,Model MAE,Persistence MAE
+PM10,Wind from road (>= 25 % of hours),85,33.99,9.06,15.24
+PM10,Other days,320,23.58,5.13,7.18
+PM10,Dust day,7,52.91,15.65,18.21
+PM10,No dust,398,25.29,5.79,8.71
+PM2.5,Wind from road (>= 25 % of hours),85,12.62,2.64,3.58
+PM2.5,Other days,323,10.35,1.77,2.15
+PM2.5,Dust day,7,18.42,3.68,4.2
+PM2.5,No dust,401,10.69,1.92,2.42
+NO2,Wind from road (>= 25 % of hours),77,27.07,7.86,15.28
+NO2,Other days,316,16.22,5.93,6.58
+NO2,Dust day,7,19.18,7.99,12.19
+NO2,No dust,386,18.33,6.28,8.21

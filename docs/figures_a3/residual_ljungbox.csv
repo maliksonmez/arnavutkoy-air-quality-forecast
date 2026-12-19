@@ -1,0 +1,9 @@
+Pollutant,Errors of,Ljung-Box p (7 lags)
+PM10,Final model,0.621
+PM10,Persistence,0.09
+PM2.5,Final model,0.074
+PM2.5,Persistence,0.169
+NO2,Final model,0.444
+NO2,Persistence,0.02
+SO2,Final model,0.457
+SO2,Persistence,0.413

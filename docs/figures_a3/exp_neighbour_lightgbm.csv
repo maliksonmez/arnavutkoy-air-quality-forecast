@@ -1,0 +1,9 @@
+Pollutant,Period,Days,Persistence,Ridge (A2),Ridge + Sultangazi,LightGBM,LightGBM + Sultangazi
+PM10,Validation,144,7.62,5.11,5.2,5.3,5.41
+PM10,Test (A2),261,9.56,6.42,6.38,6.47,6.27
+PM2.5,Validation,147,2.23,1.95,2.05,2.38,2.31
+PM2.5,Test (A2),261,2.58,1.94,1.89,1.84,1.82
+NO2,Validation,129,9.89,5.65,6.21,6.72,7.48
+NO2,Test (A2),264,7.5,6.63,6.7,7.37,7.26
+SO2,Validation,111,1.39,1.64,1.61,2.13,2.17
+SO2,Test (A2),263,1.15,1.11,1.1,1.21,1.21
