@@ -188,7 +188,8 @@ See [`data/README.md`](data/README.md) for column descriptions.
 │   └── processed/                  station + weather + CAMS, day-ahead CAMS, İBB traffic near the station
 ├── docs/        flowchart, figures (A2: figures_a2, A3: figures_a3), reports
 ├── notebooks/   Colab notebooks 01–09
-└── requirements.txt
+├── requirements.txt
+└── LICENSE
 ```
 
 ## Notebooks
@@ -210,6 +211,10 @@ See [`data/README.md`](data/README.md) for column descriptions.
 Open a notebook in Google Colab with the links above and choose *Runtime → Run all*. Notebooks 03–05, 07 and 09 read their data directly from this repository; no upload or API key is needed (09 takes about 3 minutes). Notebooks 06 and 08 (part 2) need a free Copernicus ADS API key. Notebooks 01–02 ask you to upload the raw Excel file from `data/`.
 
 The İBB traffic files were filtered in a browser in Istanbul, because the İBB Open Data Portal did not answer requests from Colab's servers; the method (7 geohash cells within 2 km) is described in notebook 09.
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). The data are not covered by this license: they remain subject to the terms of their sources (SİM, Copernicus CAMS, Open-Meteo under CC BY 4.0, İBB Open Data); see the attribution at the end of this README.
 
 ## References
 
